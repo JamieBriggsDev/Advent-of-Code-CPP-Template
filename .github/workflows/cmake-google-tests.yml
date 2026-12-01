@@ -1,0 +1,60 @@
+name: CMake - Google Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    # Stock Ubuntu g++ can't build C++26; use the official GCC image instead.
+    container: gcc:16
+
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # The checkout is owned by a different user than the container's root, so git refuses
+      # to read it ("dubious ownership"). dorny/test-reporter needs git to list tracked files.
+      - name: Mark workspace as a safe git directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Install CMake and Ninja
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends cmake ninja-build
+
+      - name: Configure
+        run: cmake --preset release
+
+      - name: Build
+        run: cmake --build --preset release
+
+      # Tests only ever use committed Example Inputs; Puzzle Inputs are never in the repo.
+      # googletest's own XML (one file per test, as ctest runs each separately) rather than
+      # ctest --output-junit: ctest's file has a <testsuite> root, which dorny's jest-junit
+      # parser can't read; it needs gtest's <testsuites> root.
+      - name: Test
+        run: GTEST_OUTPUT="xml:$PWD/build/release/test-results/" ctest --preset release
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gtest-results
+          path: build/release/test-results
+
+      - name: Publish Test Report
+        if: always()
+        uses: dorny/test-reporter@v3
+        with:
+          name: Google Tests
+          path: build/release/test-results/**/*.xml
+          reporter: jest-junit

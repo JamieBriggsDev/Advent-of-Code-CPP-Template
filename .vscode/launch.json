@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Day",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/aoc",
+      "args": ["${input:day}", "${input:inputKind}"],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "aoc: build (debug)"
+    },
+    {
+      "name": "Run current Day (open file's dayNN folder)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/aoc",
+      "args": ["${fileDirnameBasename}", "${input:inputKind}"],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "aoc: build (debug)"
+    },
+    {
+      "name": "Run all Days",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/aoc",
+      "args": ["--all", "${input:inputKind}"],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "aoc: build (debug)"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "day",
+      "type": "promptString",
+      "description": "Day number (1-12)"
+    },
+    {
+      "id": "inputKind",
+      "type": "pickString",
+      "description": "Which input?",
+      "options": [
+        { "label": "Puzzle Input (input/dayNN.txt)", "value": "--puzzle" },
+        { "label": "Example Input (examples/dayNN.txt)", "value": "--example" }
+      ],
+      "default": "--puzzle"
+    }
+  ]
+}

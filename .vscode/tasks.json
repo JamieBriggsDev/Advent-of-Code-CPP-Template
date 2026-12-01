@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "aoc: build (debug)",
+      "type": "shell",
+      "command": "cmake --preset debug && cmake --build --preset debug",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "aoc: test",
+      "type": "shell",
+      "command": "cmake --preset debug && cmake --build --preset debug && ctest --preset debug",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "aoc: new day",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/new-day.sh ${input:day}",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "day",
+      "type": "promptString",
+      "description": "Day number (1-12)"
+    }
+  ]
+}
